@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carrier Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #111827;
+            --secondary-color: #F3F4F6;
+            --accent-color: #3B82F6;
+            --text-color: #374151;
+            --border-color: #D1D5DB;
+            --white: #FFFFFF;
+            --error-color: #EF4444;
+            --font-family: 'Poppins', sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: var(--font-family);
+            background-color: var(--secondary-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+        
+        /* --- Logo Styles --- */
+        .logo-container { text-align: center; }
+        .login-logo { margin-bottom: 2rem; }
+        .dashboard-logo { margin-bottom: 0.5rem; text-align: left; }
+        .logo-container svg { height: auto; }
+        .login-logo svg { width: 280px; }
+        .dashboard-logo svg { width: 220px; }
+
+        /* --- Login Page Styles --- */
+        .login-container { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 2rem; }
+        .login-box {
+            width: 100%; max-width: 400px; background-color: var(--white); padding: 3rem;
+            border-radius: 12px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1); text-align: center;
+        }
+        .login-box h1 { color: var(--primary-color); font-size: 1.8rem; font-weight: 700; margin-bottom: 0.5rem; }
+        .login-box p { color: #6B7280; margin-bottom: 2rem; }
+        .login-form .form-group { text-align: left; margin-bottom: 1.5rem; }
+        .login-form label { display: block; font-weight: 600; margin-bottom: 0.5rem; }
+        .login-form input { width: 100%; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 8px; font-family: var(--font-family); font-size: 1rem; }
+        .error-message { color: var(--error-color); text-align: center; margin-top: 1rem; font-weight: 500; }
+        .btn { padding: 0.75rem 1.5rem; border: none; border-radius: 8px; cursor: pointer; font-size: 1rem; font-weight: 600; transition: all 0.2s; text-align: center; text-decoration: none; display: inline-block; }
+        .btn-primary { background-color: var(--primary-color); color: var(--white); width: 100%; }
+        .btn-primary:hover { background-color: #000; }
+        .login-links { margin-top: 1.5rem; font-size: 0.9rem; }
+        .login-links a { color: var(--accent-color); text-decoration: none; }
+        
+        /* --- Dashboard Styles --- */
+        .dashboard-container { padding: 2rem; max-width: 1200px; margin: 0 auto; }
+        .dashboard-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 2rem; }
+        .header-branding { display: flex; flex-direction: column; align-items: flex-start; }
+        .dashboard-header h1 { font-size: 2rem; color: var(--primary-color); }
+        .profile-card { background-color: var(--white); border-radius: 12px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); margin-bottom: 2rem; }
+        .card-header { padding: 1.5rem; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; }
+        .card-header h2 { font-size: 1.5rem; color: var(--primary-color); }
+        .card-body { padding: 1.5rem; }
+        .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; }
+        .info-item { margin-bottom: 1rem; }
+        .info-item label { font-weight: 600; display: block; color: #6B7280; margin-bottom: 0.25rem; }
+        .info-item p, .info-item a { font-size: 1rem; padding: 0.5rem; min-height: 2.5rem; word-break: break-all; }
+        .info-item input, .info-item select, .info-item textarea { font-size: 1rem; padding: 0.5rem; border: 1px solid transparent; border-radius: 6px; width: 100%; }
+        .dynamic-list-item { border-bottom: 1px solid var(--border-color); padding-bottom: 1rem; margin-bottom: 1rem; }
+        .dynamic-list-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0;}
+
+        /* Edit Mode Styles */
+        .edit-mode .info-item input, .edit-mode .info-item select, .edit-mode .info-item textarea { border-color: var(--border-color); background-color: #F9FAFB; }
+        .edit-mode .info-item p, .edit-mode .info-item a { display: none; }
+        .view-mode .info-item input, .view-mode .info-item select, .view-mode .info-item textarea { display: none; }
+        
+        .card-footer { padding: 1rem 1.5rem; background-color: #F9FAFB; border-top: 1px solid var(--border-color); text-align: right; border-bottom-left-radius: 12px; border-bottom-right-radius: 12px; }
+        .btn-secondary { background-color: #E5E7EB; color: var(--primary-color); margin-right: 0.5rem; }
+        .btn-edit { background-color: transparent; color: var(--accent-color); font-weight: 600; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+    <!-- LOGIN PAGE VIEW -->
+    <div id="loginView" class="login-container">
+        <div class="login-box">
+            <div class="logo-container login-logo">
+                <svg viewBox="0 0 787.98 223.27">
+                    <g>
+                        <path d="M61.02,175.54v11.99h-20.94v35.04h-15.02v-35.04H4.12v-11.99h56.9Z"/>
+                        <path d="M74.83,175.54h34.62q16.22,0,19.25,1.83c3.6,2.19,4.65,5.29,4.65,13.47,0,6.84-.7,9.45-3.03,11.42-1.41,1.13-2.75,1.69-5.71,2.12,7.26.85,8.53,2.96,8.25,13.82v4.37h-14.1v-2.47c0-9.09-.49-9.59-9.38-9.45h-20.23v11.92h-14.31v-47.03ZM109.31,198.88q7.05-.14,8.04-.7c1.27-.78,1.69-2.12,1.69-5.22s-.49-4.44-1.9-5.08c-1.06-.49-1.2-.49-7.83-.56h-20.16v11.56h20.16Z"/>
+                        <path d="M162.39,175.54v21.64c.14,7.4.14,7.47.49,9.38.78,3.74,3.53,4.51,15.72,4.51,9.87,0,12.83-.42,14.38-2.12,1.13-1.2,1.41-2.47,1.69-6.56.07-1.76.14-4.16.14-5.22v-21.64h14.31v21.64c-.21,10.65-.28,11.42-.7,14.74-.78,5.36-4.37,9.09-9.73,10.22-4.23.85-8.95,1.13-19.88,1.13-17.98,0-23.62-.99-27.14-4.72-2.26-2.33-3.03-5.08-3.38-11.49q-.14-1.97-.21-9.87v-21.64h14.31Z"/>
+                        <path d="M284.43,204.45c.07,2.68.14,3.74.14,4.44,0,7.4-1.9,10.86-6.77,12.62-3.81,1.27-9.02,1.76-19.81,1.76-17.91,0-23.83-.56-27.71-2.54-3.45-1.76-5.01-4.51-5.57-9.8-.21-2.12-.28-5.99-.28-11.56,0-10.93.35-14.74,1.48-17.41,2.68-5.92,7.9-7.12,32.15-7.12,12.13,0,16.5.42,19.74,1.97,4.3,2.04,5.85,5.5,5.85,13.25v2.33h-14.31c-.14-2.75-.28-3.38-.85-4.16-.85-1.2-4.79-1.62-14.52-1.62-8.95,0-11.56.28-12.97,1.41-1.69,1.41-2.26,4.16-2.26,11.28,0,12.06.21,12.2,15.3,12.2s15.93-.07,16-7.05h14.38Z"/>
+                        <path d="M313.55,175.54v17.06h7.83l18.61-17.34h21.93l-27.21,23.34,29.47,23.97h-21.72l-21.08-17.98h-7.83v17.98h-14.31v-47.03h14.31Z"/>
+                        <path d="M429.1,175.54v11.07h-37.93v6.84h36.03v10.36h-36.03v7.47h38.21v11.28h-52.31v-47.03h52.03Z"/>
+                        <path d="M443.76,175.54h34.62q16.22,0,19.25,1.83c3.6,2.19,4.65,5.29,4.65,13.47,0,6.84-.7,9.45-3.03,11.42-1.41,1.13-2.75,1.69-5.71,2.12,7.26.85,8.53,2.96,8.25,13.82v4.37h-14.1v-2.47c0-9.09-.49-9.59-9.38-9.45h-20.23v11.92h-14.31v-47.03ZM478.24,198.88q7.05-.14,8.04-.7c1.27-.78,1.69-2.12,1.69-5.22s-.49-4.44-1.9-5.08c-1.06-.49-1.2-.49-7.83-.56h-20.16v11.56h20.16Z"/>
+                        <path d="M529.7,206.99c0,2.61.28,3.74,1.41,4.44,1.55.92,1.69.92,12.97.99q15.37-.07,15.37-4.16c0-2.82-1.06-3.53-5.64-3.6-1.62,0-6.27-.21-11.28-.42-5.22-.28-9.87-.49-11.42-.49-6.84-.21-10.15-1.2-12.27-3.6-1.76-2.12-2.61-5.15-2.61-9.87,0-6.98,1.62-11.21,4.94-13.04,3.67-1.97,7.75-2.4,24.75-2.4,13.11,0,18.05.63,21.43,2.61,3.03,1.9,4.3,4.94,4.3,10.72,0,.28,0,1.27-.07,2.19h-13.82c-.07-2.33-.28-2.96-1.06-3.67-1.13-.92-2.75-1.06-13.54-1.06-12.06,0-13.04.28-13.04,3.74,0,1.69.63,2.61,1.97,3.03,1.27.35,4.94.56,15.23.85,15.16.42,18.33.85,21.29,2.61,3.45,2.04,4.72,5.29,4.72,11.99,0,7.97-1.83,11.99-6.42,13.82-2.89,1.27-8.53,1.62-23.2,1.62s-19.88-.63-23.27-2.54c-3.53-1.97-4.65-4.79-4.65-11.49v-2.26h13.89Z"/>
+                        <path d="M674.72,204.45c.07,2.68.14,3.74.14,4.44,0,7.4-1.9,10.86-6.77,12.62-3.81,1.27-9.02,1.76-19.81,1.76-17.91,0-23.83-.56-27.71-2.54-3.45-1.76-5.01-4.51-5.57-9.8-.21-2.12-.28-5.99-.28-11.56,0-10.93.35-14.74,1.48-17.41,2.68-5.92,7.9-7.12,32.15-7.12,12.13,0,16.5.42,19.74,1.97,4.3,2.04,5.85,5.5,5.85,13.25v2.33h-14.31c-.14-2.75-.28-3.38-.85-4.16-.85-1.2-4.79-1.62-14.52-1.62-8.95,0-11.56.28-12.97,1.41-1.69,1.41-2.26,4.16-2.26,11.28,0,12.06.21,12.2,15.3,12.2s15.93-.07,16-7.05h14.38Z"/>
+                        <path d="M748.82,178.08c3.6,2.75,4.65,7.47,4.65,20.94s-1.06,18.26-4.65,21.01c-3.6,2.75-8.04,3.24-27.5,3.24s-24.18-.49-27.78-3.24c-3.67-2.82-4.65-7.47-4.65-21.29s1.06-17.91,4.65-20.66c3.6-2.75,8.04-3.24,27.64-3.24s24.04.49,27.64,3.24ZM707.5,187.67c-3.53.92-4.3,3.1-4.3,12.62,0,5.85.49,7.76,2.12,9.09,1.9,1.48,4.16,1.69,16,1.69s13.89-.28,15.72-1.69c1.62-1.27,2.12-3.31,2.12-9.02,0-6.77-.35-9.45-1.62-11.07-1.48-2.04-3.1-2.26-16.36-2.26-9.73,0-11.7.07-13.68.63Z"/>
+                        <path d="M783.85,210.09v12.48h-15.02v-12.48h15.02Z"/>
+                    </g>
+                    <g>
+                        <path d="M102.52,47.47c0,2.32-.15,7.58-.31,11.44-.62,8.97-1.24,11.75-3.71,14.38-3.4,3.71-9.9,4.64-31.55,4.64-26.75,0-32.78-1.7-34.48-9.9-.77-4.17-.77-4.33-1.08-20.57V0H0v47.47q.15,17.32.46,21.65c.77,14.07,2.47,20.1,7.42,25.21,7.73,8.2,20.1,10.36,59.53,10.36,23.97,0,34.33-.62,43.61-2.47,11.75-2.47,19.64-10.67,21.34-22.42.93-7.27,1.08-8.97,1.55-32.32V0h-31.39v47.47Z"/>
+                        <polygon points="269.52 76.85 266.27 76.85 212.3 0 157.25 0 157.25 103.14 189.26 103.14 188.49 26.13 191.89 26.13 246.17 103.14 300.75 103.14 300.75 0 268.74 0 269.52 76.85"/>
+                        <rect x="324.4" width="32.94" height="103.14"/>
+                        <polygon points="375.27 26.29 421.2 26.29 421.2 103.14 454.14 103.14 454.14 26.29 500.06 26.29 500.06 0 375.27 0 375.27 26.29"/>
+                        <polygon points="548.92 62.01 627.94 62.01 627.94 39.28 548.92 39.28 548.92 24.28 632.11 24.28 632.11 0 517.99 0 517.99 103.14 632.73 103.14 632.73 78.4 548.92 78.4 548.92 62.01"/>
+                        <path d="M785.04,19.48c-3.09-9.59-9.9-15.46-20.1-17.47-8.81-1.86-12.37-2.01-38.66-2.01h-74.38v25.82h74.38c19.17,0,23.35.62,26.6,4.33,2.44,2.68,3.63,6.81,4.02,14.65.11,2.1.15,4.47.15,7.15,0,1.29,0,44-.02,45.16-.28,19.83-3.57,21.21-30.44,21.21H0v26.29h726.28c34.79,0,43.92-1.55,51.8-8.66,7.15-6.57,9.62-16.3,9.87-39.97.02-1.42.02-44.36.02-45.88,0-1.89,0-3.64-.02-5.29-.13-13.03-.85-18.88-2.91-25.33Z"/>
+                    </g>
+                </svg>
+            </div>
+            <h1>Carrier Portal Login</h1>
+            <p>Access your profile and documents.</p>
+            <form id="loginForm" class="login-form">
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Login</button>
+            </form>
+            <div id="loginError" class="error-message hidden"></div>
+            <div class="login-links">
+                <a href="#">Forgot Password?</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- DASHBOARD PAGE VIEW -->
+    <div id="dashboardView" class="dashboard-container hidden">
+        <header class="dashboard-header">
+            <div class="header-branding">
+                 <div class="logo-container dashboard-logo">
+                    <svg viewBox="0 0 787.98 223.27">
+                       <!-- SVG LOGO CODE -->
+                    </svg>
+                 </div>
+                <h1 id="welcome-header">Welcome, ...</h1>
+            </div>
+            <button class="btn btn-secondary" id="logoutButton">Logout</button>
+        </header>
+
+        <!-- Cards will be added here by JavaScript -->
+        <div id="dashboard-cards-container"></div>
+
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        
+        const firebaseConfig = {
+            apiKey: "AIzaSyA0Y_gKGuFh78K8myFidwWdNBHEqQp909Y",
+            authDomain: "united-truckers-dashboard.firebaseapp.com",
+            projectId: "united-truckers-dashboard",
+            storageBucket: "united-truckers-dashboard.appspot.com",
+            messagingSenderId: "380158661587",
+            appId: "1:380158661587:web:a75b30e8ad303968a45526",
+            measurementId: "G-2R6XY9Y82S"
+        };
+        
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        const loginView = document.getElementById('loginView');
+        const dashboardView = document.getElementById('dashboardView');
+        const loginForm = document.getElementById('loginForm');
+        const logoutButton = document.getElementById('logoutButton');
+        const loginError = document.getElementById('loginError');
+        let currentUserId = null;
+
+        // --- Authentication ---
+        onAuthStateChanged(auth, user => {
+            if (user) {
+                currentUserId = user.uid;
+                loginView.classList.add('hidden');
+                dashboardView.classList.remove('hidden');
+                fetchCarrierData(currentUserId);
+            } else {
+                currentUserId = null;
+                loginView.classList.remove('hidden');
+                dashboardView.classList.add('hidden');
+            }
+        });
+
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            loginError.classList.add('hidden');
+            try {
+                await signInWithEmailAndPassword(auth, loginForm.email.value, loginForm.password.value);
+            } catch (error) {
+                loginError.textContent = "Login failed. Please check your email and password.";
+                loginError.classList.remove('hidden');
+            }
+        });
+
+        logoutButton.addEventListener('click', () => signOut(auth));
+
+        // --- Data Fetching & Rendering ---
+        async function fetchCarrierData(userId) {
+            const docRef = doc(db, "carriers", userId);
+            const docSnap = await getDoc(docRef);
+
+            if (docSnap.exists()) {
+                const data = docSnap.data();
+                document.getElementById('welcome-header').textContent = `Welcome, ${data.companyName || 'Carrier'}`;
+                renderDashboardCards(data);
+            } else {
+                document.getElementById('welcome-header').textContent = "Welcome! (Profile data not found)";
+            }
+        }
+
+        function renderDashboardCards(data) {
+            const container = document.getElementById('dashboard-cards-container');
+            container.innerHTML = ''; // Clear previous data
+
+            // Helper to create a single info item
+            const createInfoItem = (label, value, fieldName) => `
+                <div class="info-item" data-field="${fieldName || ''}">
+                    <label>${label}</label>
+                    <p>${value || 'N/A'}</p>
+                    <input type="text" value="${value || ''}">
+                </div>`;
+            
+            // Helper to create a link item
+             const createLinkItem = (label, url) => {
+                if (!url) return createInfoItem(label, 'Not Provided');
+                return `
+                    <div class="info-item">
+                        <label>${label}</label>
+                        <a href="${url}" target="_blank">View Document</a>
+                    </div>`;
+            };
+
+            // 1. Company Info
+            container.innerHTML += `
+                <div class="profile-card">
+                    <div class="card-header"><h2>Company Information</h2><button class="btn btn-edit" onclick="toggleEditMode(this, 'companyCard')">Edit</button></div>
+                    <div id="companyCard" class="card-body view-mode">
+                        <div class="info-grid">
+                            ${createInfoItem('Company Name', data.companyName, 'companyName')}
+                            ${createInfoItem('Tax ID', data.taxId, 'taxId')}
+                            ${createInfoItem('Address', data.address, 'address')}
+                            ${createInfoItem('Phone', data.phone, 'phone')}
+                            ${createInfoItem('Email', data.email, 'email')}
+                            ${createInfoItem('Fax', data.fax, 'fax')}
+                            ${createInfoItem('MC #', data.mcNumber, 'mcNumber')}
+                            ${createInfoItem('DOT #', data.dotNumber, 'dotNumber')}
+                            ${createInfoItem('DUNS #', data.dunsNumber, 'dunsNumber')}
+                        </div>
+                    </div>
+                    <div class="card-footer hidden"><button class="btn btn-secondary" onclick="toggleEditMode(this, 'companyCard', true)">Cancel</button><button class="btn btn-primary" onclick="saveChanges('companyCard')">Save</button></div>
+                </div>`;
+            
+            // 2. Officer Info
+            container.innerHTML += `
+                <div class="profile-card">
+                    <div class="card-header"><h2>Officer Information</h2><button class="btn btn-edit" onclick="toggleEditMode(this, 'officerCard')">Edit</button></div>
+                    <div id="officerCard" class="card-body view-mode">
+                        <div class="info-grid">
+                            ${createInfoItem('Name', data.officerName, 'officerName')}
+                            ${createInfoItem('Title', data.officerTitle, 'officerTitle')}
+                            ${createInfoItem('Email', data.officerEmail, 'officerEmail')}
+                            ${createInfoItem('Mobile Phone', data.officerMobile, 'officerMobile')}
+                        </div>
+                    </div>
+                    <div class="card-footer hidden"><button class="btn btn-secondary" onclick="toggleEditMode(this, 'officerCard', true)">Cancel</button><button class="btn btn-primary" onclick="saveChanges('officerCard')">Save</button></div>
+                </div>`;
+
+            // 3. Drivers List
+            let driversHtml = (data.drivers || []).map((driver, i) => `
+                <div class="dynamic-list-item">
+                    <strong>Driver ${i + 1}:</strong>
+                    <div class="info-grid" style="margin-top: 0.5rem;">
+                        ${createInfoItem('Name', driver.driver_name)}
+                        ${createInfoItem('Phone', driver.driver_phone)}
+                        ${createInfoItem('License #', driver.driver_license)}
+                        ${createInfoItem('Issue Date', driver.driver_license_issue)}
+                        ${createInfoItem('Exp. Date', driver.driver_license_exp)}
+                    </div>
+                </div>`).join('');
+            if (!driversHtml) driversHtml = '<p>No drivers listed.</p>';
+            container.innerHTML += `<div class="profile-card"><div class="card-header"><h2>Drivers</h2></div><div class="card-body">${driversHtml}</div></div>`;
+
+            // 4. Equipment List
+            let equipmentHtml = (data.equipment || []).map((item, i) => `
+                 <div class="dynamic-list-item">
+                    <strong>Equipment ${i + 1}:</strong>
+                    <div class="info-grid" style="margin-top: 0.5rem;">
+                        ${createInfoItem('Type', item.equip_type)}
+                        ${createInfoItem('Quantity', item.equip_qty)}
+                    </div>
+                </div>`).join('');
+            if (!equipmentHtml) equipmentHtml = '<p>No equipment listed.</p>';
+             container.innerHTML += `<div class="profile-card"><div class="card-header"><h2>Equipment</h2></div><div class="card-body">${equipmentHtml}</div></div>`;
+
+            // 5. Insurance Info
+            container.innerHTML += `
+                <div class="profile-card">
+                    <div class="card-header"><h2>Insurance</h2></div>
+                    <div class="card-body">
+                        <div class="info-grid">
+                           ${createInfoItem('Insurance Company', data.insurance?.company)}
+                           ${createInfoItem('Agent Name & Phone', data.insurance?.agent)}
+                           ${createInfoItem('Cargo Amount', data.insurance?.cargoAmount)}
+                           ${createInfoItem('Liability Amount', data.insurance?.liabilityAmount)}
+                        </div>
+                    </div>
+                </div>`;
+            
+             // 6. Payment Info
+            container.innerHTML += `
+                <div class="profile-card">
+                    <div class="card-header"><h2>Payment Information</h2></div>
+                    <div class="card-body">
+                        <div class="info-grid">
+                           ${createInfoItem('Payment Method', data.paymentMethod)}
+                           ${data.paymentMethod === 'factoring' ? `
+                                ${createInfoItem('Factoring Co. Name', data.factoringName)}
+                                ${createInfoItem('Factoring Co. Address', data.factoringAddress)}
+                                ${createInfoItem('Factoring Co. Phone', data.factoringPhone)}
+                           ` : createInfoItem('Payee Name', data.payeeName)}
+                        </div>
+                    </div>
+                </div>`;
+                
+            // 7. Documents
+            container.innerHTML += `
+                <div class="profile-card">
+                    <div class="card-header"><h2>Documents on File</h2></div>
+                    <div class="card-body">
+                        <div class="info-grid">
+                            ${createLinkItem('Certificate of Insurance', data.fileUrls?.coi)}
+                            ${createLinkItem('W-9 Form', data.fileUrls?.w9)}
+                            ${createLinkItem('MC Authority', data.fileUrls?.authority)}
+                            ${createLinkItem('Notice of Assignment', data.fileUrls?.noa)}
+                        </div>
+                    </div>
+                </div>`;
+        }
+
+        // --- UI Edit/Save Logic ---
+        window.toggleEditMode = (btn, cardId, isCancel = false) => {
+            const card = document.getElementById(cardId);
+            const footer = card.nextElementSibling;
+            const isEditing = card.classList.contains('edit-mode');
+            
+            if (isCancel) {
+                card.querySelectorAll('.info-item').forEach(item => {
+                    const input = item.querySelector('input');
+                    const p = item.querySelector('p');
+                    if (input && p) input.value = p.textContent;
+                });
+            }
+
+            card.classList.toggle('edit-mode', !isEditing && !isCancel);
+            card.classList.toggle('view-mode', isEditing || isCancel);
+            footer.classList.toggle('hidden', isEditing || isCancel);
+            btn.closest('.card-header').querySelector('.btn-edit').textContent = (isEditing || isCancel) ? 'Edit' : 'Editing...';
+        };
+
+        window.saveChanges = async (cardId) => {
+            if (!currentUserId) return;
+            const card = document.getElementById(cardId);
+            const dataToSave = {};
+            card.querySelectorAll('.info-item[data-field]').forEach(item => {
+                const field = item.dataset.field;
+                const value = item.querySelector('input').value;
+                dataToSave[field] = value;
+            });
+            
+            try {
+                await setDoc(doc(db, "carriers", currentUserId), dataToSave, { merge: true });
+                card.querySelectorAll('.info-item[data-field]').forEach(item => {
+                    const field = item.dataset.field;
+                    item.querySelector('p').textContent = dataToSave[field];
+                });
+                toggleEditMode(null, cardId, true);
+                alert('Information updated successfully!');
+            } catch (error) {
+                console.error("Error updating document: ", error);
+                alert('There was an error saving your changes.');
+            }
+        };
+    </script>
+</body>
+</html>
